@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --cb-blue: #1B4FFF;
+        --cb-blue-dark: #1340D6;
+        --cb-blue-light: #EEF2FF;
+        --cb-navy: #0D1F4E;
+        --cb-border: #D9E1F2;
+        --cb-bg: #F5F7FB;
+        --cb-text: #1A1F36;
+        --cb-muted: #6B7694;
+        --cb-error: #D72B3F;
+        --cb-white: #FFFFFF;
+        --radius: 8px;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: 'Poppins', Arial, sans-serif;
+        background: var(--cb-bg);
+        color: var(--cb-text);
+        padding: 20px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid var(--cb-blue-light);
+      }
+      .dialog-header .logo-mark {
+        width: 32px; height: 32px;
+        background: var(--cb-blue);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+      }
+      .dialog-header .logo-mark svg { fill: white; }
+      .dialog-header h2 { font-size: 16px; font-weight: 700; color: var(--cb-navy); line-height: 1.2; }
+      .dialog-header p  { font-size: 11px; color: var(--cb-muted); font-weight: 400; }
+
+      .panel {
+        background: var(--cb-white);
+        border: 1px solid var(--cb-border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: 0 1px 4px rgba(27,79,255,.06);
+      }
+
+      .row { margin: 14px 0; }
+      .row:first-child { margin-top: 0; }
+
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--cb-navy);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+      }
+
+      select,
+      input[type="text"],
+      input[type="file"],
+      input[type="date"],
+      input[type="number"] {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1.5px solid var(--cb-border);
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--cb-text);
+        background: var(--cb-white);
+        transition: border-color .15s, box-shadow .15s;
+        outline: none;
+      }
+      select:focus,
+      input[type="text"]:focus,
+      input[type="file"]:focus,
+      input[type="date"]:focus,
+      input[type="number"]:focus {
+        border-color: var(--cb-blue);
+        box-shadow: 0 0 0 3px rgba(27,79,255,.12);
+      }
+
+      .muted {
+        color: var(--cb-muted);
+        font-size: 11px;
+        margin-top: 5px;
+        display: flex; align-items: flex-start; gap: 5px;
+      }
+      .muted::before { content: "ℹ"; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+
+      .btns { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+
+      button {
+        padding: 9px 18px;
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: background .15s, box-shadow .15s, opacity .15s;
+      }
+      button.primary { background: var(--cb-blue); color: #fff; box-shadow: 0 2px 8px rgba(27,79,255,.25); }
+      button.primary:hover { background: var(--cb-blue-dark); }
+      button.primary:disabled { background: #9DB4FF; box-shadow: none; cursor: not-allowed; }
+      button.secondary { background: var(--cb-white); color: var(--cb-blue); border: 1.5px solid var(--cb-blue); }
+      button.secondary:hover { background: var(--cb-blue-light); }
+      button.ghost { background: transparent; color: var(--cb-muted); border: 1.5px solid var(--cb-border); }
+      button.ghost:hover { background: var(--cb-bg); }
+
+      .tip {
+        background: var(--cb-blue-light);
+        border-left: 3px solid var(--cb-blue);
+        border-radius: 0 6px 6px 0;
+        padding: 8px 12px;
+        font-size: 11px;
+        color: var(--cb-navy);
+        margin-top: 16px;
+      }
+
+      .divider { height: 1px; background: var(--cb-border); margin: 16px 0; }
+
+      .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        color: var(--cb-muted);
+        margin-bottom: 6px;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1.5px solid var(--cb-border);
+        border-radius: var(--radius);
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+      }
+      .radio-option:has(input:checked) { border-color: var(--cb-blue); background: var(--cb-blue-light); }
+      .radio-option.radio-danger { border-color: #FAC5CC; }
+      .radio-option.radio-danger:has(input:checked) { border-color: var(--cb-error); background: #FFF0F2; }
+      .radio-option input[type="radio"] {
+        margin-top: 2px; accent-color: var(--cb-blue);
+        flex-shrink: 0; width: auto; padding: 0; border: none; box-shadow: none;
+      }
+      .radio-option .opt-text { font-size: 12px; color: var(--cb-text); line-height: 1.4; }
+      .radio-option .opt-text b { color: var(--cb-navy); }
+
+      .badge {
+        display: inline-block;
+        background: var(--cb-blue-light);
+        color: var(--cb-blue);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-left: 6px;
+        vertical-align: middle;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+      }
+
+      .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .chip { background: var(--cb-blue-light); color: var(--cb-blue); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+      .chip.warning { background: #FFF3E0; color: #E65100; }
+
+      table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+      thead tr { background: var(--cb-navy); }
+      th {
+        padding: 9px 10px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+      }
+      th:first-child { border-radius: 6px 0 0 0; }
+      th:last-child  { border-radius: 0 6px 0 0; }
+      td { border-bottom: 1px solid var(--cb-border); padding: 8px 10px; vertical-align: middle; font-size: 12px; }
+      tr:last-child td { border-bottom: none; }
+      tr:nth-child(even) td { background: var(--cb-bg); }
+      td select, td input[type="text"], td input[type="date"], td input[type="number"] {
+        padding: 6px 8px; font-size: 12px; border-radius: 6px;
+      }
+
+      #pclubTable { table-layout: fixed; }
+      #pclubTable col.c-name    { width: 190px; }
+      #pclubTable col.c-exclude { width: 90px; }
+      #pclubTable col.c-date    { width: 150px; }
+      #pclubTable col.c-minutes { width: 110px; }
+      #pclubTable col.c-url     { width: auto; }
+
+      #pclubTable th:not(:first-child),
+      #pclubTable td:not(:first-child) { text-align: right; }
+
+      input[data-total-minutes] {
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        font-weight: 700;
+        color: var(--cb-navy);
+        pointer-events: none;
+        padding-right: 0;
+      }
+
+      .pclub-skillpath-row td {
+        background: var(--cb-blue-light) !important;
+        font-weight: 700;
+        color: var(--cb-navy);
+        padding: 8px 10px;
+        vertical-align: middle;
+      }
+
+      .field-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        color: var(--cb-muted);
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      .chk-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .chk { width: 16px; height: 16px; accent-color: var(--cb-blue); cursor: pointer; }
+
+      .error {
+        color: var(--cb-error);
+        font-size: 12px;
+        margin-top: 14px;
+        white-space: pre-wrap;
+        background: #FFF0F2;
+        border: 1px solid #FAC5CC;
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        display: none;
+      }
+      .error.visible { display: block; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+
+  <body>
+    <div class="dialog-header">
+      <div class="logo-mark">
+        <svg viewBox="0 0 20 20" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15.5 8.5a4 4 0 0 0-7.6-1.6A3 3 0 1 0 4 13h11.5a3 3 0 0 0 0-4.5z"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Import Course Completion CSV</h2>
+        <p>Cloudbeds University &amp; PClub Tracker</p>
+      </div>
+    </div>
+
+    <div id="step1" class="panel">
+      <div class="row">
+        <label>CSV File</label>
+        <input type="file" id="file" accept=".csv,text/csv" />
+        <div class="muted">Upload the exported CSV for either CBU or PClub.</div>
+      </div>
+      <div class="row">
+        <label>Report Type</label>
+        <select id="reportType">
+          <option value="">Select report type…</option>
+          <option value="CBU">Cloudbeds University</option>
+          <option value="PClub">PClub</option>
+        </select>
+        <div class="muted">This determines which tracker sheet to import into.</div>
+      </div>
+      <div class="btns">
+        <button type="button" class="primary" id="analyzeBtn" onclick="analyzeImport()">Analyze Import</button>
+        <button type="button" class="ghost" id="cancelBtn1" onclick="closeDialog()">Cancel</button>
+      </div>
+      <div class="tip">
+        Please ensure the headers are exactly the same as on the PClub and CBU Course Tracker, otherwise it will not import correctly.
+      </div>
+    </div>
+
+    <div id="step2" class="panel hidden">
+      <div class="row">
+        <div class="section-label">
+          Courses detected in this CSV <span class="badge" id="courseCount">0</span>
+        </div>
+        <div class="chip-list" id="coursesInCsvList"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="missingCoursesBox" class="row hidden">
+        <label>Courses Missing from This CSV</label>
+        <div class="muted">Some tracker courses are absent in your CSV. Choose how to handle the overwrite.</div>
+        <div style="margin-top:12px;">
+          <label class="radio-option">
+            <input type="radio" name="overrideMode" value="IMPORTED_ONLY" checked />
+            <span class="opt-text"><b>Update imported courses only</b> — keep previously reported courses not in this CSV</span>
+          </label>
+          <label class="radio-option radio-danger">
+            <input type="radio" name="overrideMode" value="ALL" />
+            <span class="opt-text"><b>Override all courses</b> — clear the tracker and replace with this CSV's data</span>
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="section-label">Missing course titles detected</div>
+          <div class="chip-list" id="missingCoursesList"></div>
+        </div>
+        <div class="divider"></div>
+      </div>
+
+      <div id="courseCategoriesBox" class="row hidden">
+        <label>Course Metadata</label>
+        <div class="muted">Set a Category, Course URL, and Priority for each course detected in this CSV.</div>
+        <table id="courseCategoriesTable">
+          <thead>
+            <tr>
+              <th style="width:34%;">Course Title</th>
+              <th style="width:22%;">Course Category</th>
+              <th style="width:30%;">Course URL</th>
+              <th style="width:14%; text-align:center;">Priority</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="divider"></div>
+      </div>
+
+      <div id="newUsersBox" class="row hidden">
+        <label>New Users Found <span class="badge" id="newUserCount">0</span></label>
+        <div class="muted">These emails aren't on your Users sheet yet. Fill in their details — only <b>Included</b> users will be imported.</div>
+        <table id="newUsersTable">
+          <thead>
+            <tr>
+              <th>Email</th><th>Full Name</th><th>Manager</th>
+              <th>Department</th><th>Region</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="divider"></div>
+      </div>
+
+      <div id="pclubBox" class="row hidden">
+        <label>PClub Course Setup</label>
+        <div class="muted">
+          Configure each Skill Path — set Exclude, Priority, Assigned Date, and Course URL. Then provide Due Dates and Minutes per section.
+        </div>
+
+        <table id="pclubTable">
+          <colgroup>
+            <col class="c-name">
+            <col class="c-exclude">
+            <col class="c-date">
+            <col class="c-minutes">
+            <col class="c-url">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Skill Path / Section</th>
+              <th style="text-align:center;">Flags</th>
+              <th>Assigned / Due Date</th>
+              <th>Minutes</th>
+              <th>Course URL</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="divider"></div>
+      </div>
+
+      <div class="btns">
+        <button type="button" class="primary" id="finishBtn" onclick="finishImport()">Finish Import</button>
+        <button type="button" class="secondary" id="backBtn" onclick="goBack()">← Back</button>
+        <button type="button" class="ghost" id="cancelBtn2" onclick="closeDialog()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <script>
+      const el = id => document.getElementById(id);
+
+      function setError(msg) {
+        const b = el("error");
+        b.textContent = msg || "";
+        b.classList.toggle("visible", !!msg);
+      }
+
+      function showStep(n) {
+        setError("");
+        el("step1").classList.toggle("hidden", n !== 1);
+        el("step2").classList.toggle("hidden", n !== 2);
+      }
+
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+      }
+
+      function makeChips(container, items, cls) {
+        container.innerHTML = "";
+        if (!items || !items.length) { container.textContent = "(None detected)"; return; }
+        items.forEach(t => {
+          const c = document.createElement("span");
+          c.className = "chip" + (cls ? " " + cls : "");
+          c.textContent = t;
+          container.appendChild(c);
+        });
+      }
+
+      function getOverrideMode() {
+        const r = document.querySelector('input[name="overrideMode"]:checked');
+        return r ? r.value : "ALL";
+      }
+
+      function closeDialog() { google.script.host.close(); }
+
+      let csvTextStored = "", reportTypeStored = "";
+      let detectedCourses = [], detectedNewUsers = [];
+      let categoryOptions = [], existingCourseCategoryMap = {}, existingCourseUrlMap = {};
+      let pclubSectionPairs = [], existingPclubCourseConfigMap = {};
+      let existingPclubDueDateMap = {}, existingPclubSectionMinutesMap = {};
+
+      function readFileAsText(file) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result);
+          r.onerror = e => rej(e);
+          r.readAsText(file);
+        });
+      }
+
+      function goBack() {
+        csvTextStored = ""; reportTypeStored = "";
+        detectedCourses = []; detectedNewUsers = [];
+        categoryOptions = []; existingCourseCategoryMap = {}; existingCourseUrlMap = {};
+        pclubSectionPairs = []; existingPclubCourseConfigMap = {};
+        existingPclubDueDateMap = {}; existingPclubSectionMinutesMap = {};
+        showStep(1);
+      }
+
+      function buildNewUsersTable(emails) {
+        detectedNewUsers = emails || [];
+        const box = el("newUsersBox"), body = document.querySelector("#newUsersTable tbody");
+        body.innerHTML = "";
+        if (!detectedNewUsers.length) { box.classList.add("hidden"); return; }
+        box.classList.remove("hidden");
+        el("newUserCount").textContent = String(detectedNewUsers.length);
+        detectedNewUsers.forEach(email => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><input type="text" value="${escHtml(email)}" data-field="email" disabled></td>
+            <td><input type="text" data-field="fullName" placeholder="Full name"></td>
+            <td><input type="text" data-field="manager" placeholder="Manager"></td>
+            <td><select data-field="department">
+              <option value="">Select…</option><option>Sales</option><option>CGM</option>
+            </select></td>
+            <td><select data-field="region">
+              <option value="">Select…</option>
+              <option>APAC</option><option>EMEA</option><option>LATAM</option><option>NORAM</option>
+            </select></td>
+            <td><select data-field="reportingStatus">
+              <option value="Include" selected>Include</option><option value="Exclude">Exclude</option>
+            </select></td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      function collectNewUsersForm() {
+        if (!detectedNewUsers.length) return [];
+        return Array.from(document.querySelectorAll("#newUsersTable tbody tr")).map((tr, i) => {
+          const get = f => (tr.querySelector(`[data-field="${f}"]`)?.value || "").trim();
+          return {
+            email: detectedNewUsers[i],
+            fullName: get("fullName"),
+            manager: get("manager"),
+            department: get("department"),
+            region: get("region"),
+            reportingStatus: get("reportingStatus") || "Include"
+          };
+        });
+      }
+
+      function buildCbuMetaTable(courses, options, catMap, urlMap, priorityMap) {
+        detectedCourses = courses || [];
+        categoryOptions = options || [];
+        existingCourseCategoryMap = catMap || {};
+        existingCourseUrlMap = urlMap || {};
+        const existingCoursePriorityMap = priorityMap || {};
+
+        const box = el("courseCategoriesBox");
+        const body = document.querySelector("#courseCategoriesTable tbody");
+        body.innerHTML = "";
+
+        if ((reportTypeStored||"").toUpperCase() !== "CBU") {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+
+        detectedCourses.forEach(course => {
+          const savedCat = (existingCourseCategoryMap[course]||"").trim();
+          const savedUrl = (existingCourseUrlMap[course]||"").trim();
+          const savedPriority = !!existingCoursePriorityMap[course];
+
+          const opts = [
+            `<option value="">Select…</option>`,
+            ...categoryOptions.map(o => `<option value="${escHtml(o)}"${o===savedCat?" selected":""}>${escHtml(o)}</option>`)
+          ].join("");
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escHtml(course)}</td>
+            <td><select data-course="${escHtml(course)}" data-field="category">${opts}</select></td>
+            <td><input type="text" style="width:100%;" data-course="${escHtml(course)}" data-field="url" placeholder="https://..." value="${escHtml(savedUrl)}"></td>
+            <td style="text-align:center;">
+              <input class="chk" type="checkbox" data-course="${escHtml(course)}" data-field="priority" ${savedPriority ? "checked" : ""}>
+            </td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      function collectCbuCourseMetaMap() {
+        if ((reportTypeStored||"").toUpperCase() !== "CBU") return {};
+        const map = {};
+        detectedCourses.forEach(c => map[c] = { category:"", url:"", priority:false });
+
+        document.querySelectorAll("#courseCategoriesTable tbody [data-course][data-field]").forEach(n => {
+          const c = n.getAttribute("data-course");
+          const f = n.getAttribute("data-field");
+          if (!map[c]) map[c] = { category:"", url:"", priority:false };
+
+          if (f === "priority") map[c][f] = !!n.checked;
+          else map[c][f] = (n.value||"").trim();
+        });
+
+        return map;
+      }
+
+      function validateCbuMeta() {
+        if ((reportTypeStored||"").toUpperCase() !== "CBU") return true;
+        const meta = collectCbuCourseMetaMap();
+        const missing = Object.keys(meta).filter(c => !(meta[c].category||"").trim());
+        if (missing.length) {
+          setError("Please select a Course Category for every CBU course.\n\nMissing:\n- " + missing.join("\n- "));
+          return false;
+        }
+        return true;
+      }
+
+      function makeKey(sp, sec) { return `${(sp||"").trim()}||${(sec||"").trim()}`; }
+
+      function buildPclubTable(sectionPairs, cfgMap, dueMap, minutesMap) {
+        const box = el("pclubBox");
+        const body = document.querySelector("#pclubTable tbody");
+        body.innerHTML = "";
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") { box.classList.add("hidden"); return; }
+        box.classList.remove("hidden");
+
+        pclubSectionPairs = sectionPairs || [];
+        existingPclubCourseConfigMap = cfgMap || {};
+        existingPclubDueDateMap = dueMap || {};
+        existingPclubSectionMinutesMap = minutesMap || {};
+
+        const grouped = {};
+        pclubSectionPairs.forEach(p => {
+          const sp = (p.skillPath||"").trim(), sec = (p.section||"").trim();
+          if (sp && sec) (grouped[sp] ||= []).push({ skillPath:sp, section:sec });
+        });
+
+        Object.keys(grouped).sort((a,b) => a.localeCompare(b)).forEach(sp => {
+          const cfg = existingPclubCourseConfigMap[sp] || {};
+          const assigned = (cfg.assignedDate||"").trim();
+          const url = (cfg.url||"").trim();
+          const priority = !!cfg.priority;
+
+          const trHead = document.createElement("tr");
+          trHead.className = "pclub-skillpath-row";
+          trHead.setAttribute("data-skill-path", sp);
+          trHead.innerHTML = `
+            <td><strong>${escHtml(sp)}</strong></td>
+            <td style="text-align:center;">
+              <div class="chk-wrap">
+                <span class="field-label">Exclude</span>
+                <input class="chk" type="checkbox" data-exclude="${escHtml(sp)}">
+                <span class="field-label" style="margin-top:6px;">Priority</span>
+                <input class="chk" type="checkbox" data-priority="${escHtml(sp)}" ${priority ? "checked" : ""}>
+              </div>
+            </td>
+            <td>
+              <span class="field-label">Assigned Date</span>
+              <input type="date" data-assigned="${escHtml(sp)}" value="${escHtml(assigned)}">
+            </td>
+            <td>
+              <span class="field-label">Total Mins</span>
+              <input type="number" data-total-minutes="${escHtml(sp)}" value="0" disabled>
+            </td>
+            <td></td>`;
+
+          const trUrl = document.createElement("tr");
+          trUrl.className = "pclub-skillpath-row";
+          trUrl.setAttribute("data-skill-path-url", sp);
+          trUrl.innerHTML = `
+            <td colspan="5" style="padding-top:0; padding-bottom:8px; background:var(--cb-blue-light) !important;">
+              <div style="display:flex; align-items:center; gap:8px; padding: 0 2px;">
+                <span class="field-label" style="white-space:nowrap; margin-bottom:0;">Course URL</span>
+                <input type="text" style="flex:1; background:white;" data-url-full="${escHtml(sp)}" placeholder="https://..." value="${escHtml(url)}">
+              </div>
+            </td>`;
+          body.appendChild(trHead);
+          body.appendChild(trUrl);
+
+          grouped[sp].forEach(item => {
+            const k = makeKey(item.skillPath, item.section);
+            const savedDue = (existingPclubDueDateMap[k]||"").trim();
+            const savedMins = (existingPclubSectionMinutesMap[k]||"").toString().trim();
+
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-skill-path-row", sp);
+            tr.innerHTML = `
+              <td style="padding-left:20px; color:var(--cb-muted);">${escHtml(item.section)}</td>
+              <td></td>
+              <td>
+                <span class="field-label">Due Date</span>
+                <input type="date" data-due="${escHtml(k)}" data-skill="${escHtml(sp)}" value="${escHtml(savedDue)}">
+              </td>
+              <td>
+                <span class="field-label">Minutes</span>
+                <input type="number" min="0" step="1"
+                       data-minutes="${escHtml(k)}" data-skill="${escHtml(sp)}"
+                       placeholder="e.g. 10" value="${escHtml(savedMins)}">
+              </td>
+              <td></td>`;
+            body.appendChild(tr);
+          });
+        });
+
+        body.querySelectorAll('input[type="checkbox"][data-exclude]').forEach(chk => {
+          chk.addEventListener("change", () => {
+            const sp = chk.getAttribute("data-exclude");
+            const hide = chk.checked;
+            body.querySelectorAll(`tr[data-skill-path-row="${CSS.escape(sp)}"]`)
+              .forEach(r => r.classList.toggle("hidden", hide));
+          });
+        });
+
+        body.querySelectorAll('input[type="number"][data-minutes]').forEach(inp => {
+          inp.addEventListener("input", recalcSkillPathTotals);
+        });
+        recalcSkillPathTotals();
+      }
+
+      function recalcSkillPathTotals() {
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") return;
+        const body = document.querySelector("#pclubTable tbody");
+        const totals = {};
+        body.querySelectorAll('input[type="number"][data-minutes]').forEach(inp => {
+          const sp = (inp.getAttribute("data-skill")||"").trim();
+          const val = parseInt((inp.value||"").trim(), 10);
+          if (sp && Number.isFinite(val)) totals[sp] = (totals[sp]||0) + Math.max(0, val);
+        });
+        body.querySelectorAll('input[type="number"][data-total-minutes]').forEach(totalEl => {
+          const sp = (totalEl.getAttribute("data-total-minutes")||"").trim();
+          totalEl.value = String(totals[sp]||0);
+        });
+      }
+
+      function collectPclubCourseMetaMap() {
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") return {};
+        const body = document.querySelector("#pclubTable tbody"), map = {};
+        body.querySelectorAll('tr.pclub-skillpath-row[data-skill-path]').forEach(tr => {
+          const sp = (tr.getAttribute("data-skill-path")||"").trim();
+          map[sp] = {
+            exclude: !!tr.querySelector('input[type="checkbox"][data-exclude]')?.checked,
+            priority: !!tr.querySelector('input[type="checkbox"][data-priority]')?.checked,
+            assignedDate: (tr.querySelector('input[type="date"][data-assigned]')?.value||"").trim(),
+            url: (tr.querySelector('input[type="text"][data-url-full]')?.value||"").trim()
+          };
+        });
+        return map;
+      }
+
+      function collectPclubSectionDueMap() {
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") return {};
+        const map = {};
+        document.querySelectorAll('#pclubTable tbody input[type="date"][data-due]').forEach(inp => {
+          const k = (inp.getAttribute("data-due")||"").trim(), v = (inp.value||"").trim();
+          if (k && v) map[k] = v;
+        });
+        return map;
+      }
+
+      function collectPclubSectionMinutesMap() {
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") return {};
+        const map = {};
+        document.querySelectorAll('#pclubTable tbody input[type="number"][data-minutes]').forEach(inp => {
+          const k = (inp.getAttribute("data-minutes")||"").trim(), v = (inp.value||"").trim();
+          if (k) map[k] = v;
+        });
+        return map;
+      }
+
+      function validatePclub() {
+        if ((reportTypeStored||"").toUpperCase() !== "PCLUB") return true;
+        const meta = collectPclubCourseMetaMap();
+        const missingAssigned = Object.keys(meta).filter(sp => !meta[sp].exclude && !(meta[sp].assignedDate||"").trim());
+        if (missingAssigned.length) {
+          setError("Please select an Assigned Date for each Skill Path (unless excluded).\n\nMissing:\n- " + missingAssigned.join("\n- "));
+          return false;
+        }
+        let dueMissing = false;
+        document.querySelectorAll('#pclubTable tbody input[type="date"][data-due]').forEach(inp => {
+          const sp = (inp.getAttribute("data-skill")||"").trim();
+          if (meta[sp]?.exclude) return;
+          if (!(inp.value||"").trim()) dueMissing = true;
+        });
+        if (dueMissing) {
+          setError("Please select a Due Date for every section (unless the Skill Path is excluded).");
+          return false;
+        }
+        return true;
+      }
+
+      async function analyzeImport() {
+        setError("");
+        const btn = el("analyzeBtn");
+        btn.disabled = true; btn.textContent = "Analyzing…";
+        try {
+          const file = el("file").files?.[0];
+          if (!file) throw new Error("Please choose a CSV file.");
+          const reportType = (el("reportType").value||"").trim();
+          if (!reportType) throw new Error("Please select CBU or PClub.");
+          const csvText = await readFileAsText(file);
+          csvTextStored = csvText; reportTypeStored = reportType;
+
+          google.script.run
+            .withSuccessHandler(res => {
+              const courses = res.coursesInCsv || [];
+              makeChips(el("coursesInCsvList"), courses);
+              el("courseCount").textContent = String(courses.length);
+
+              const missing = res.missingCourses || [];
+              if (missing.length) {
+                el("missingCoursesBox").classList.remove("hidden");
+                makeChips(el("missingCoursesList"), missing, "warning");
+              } else {
+                el("missingCoursesBox").classList.add("hidden");
+              }
+
+              buildCbuMetaTable(
+                courses,
+                res.categoryOptions||[],
+                res.existingCourseCategoryMap||{},
+                res.existingCourseUrlMap||{},
+                res.existingCoursePriorityMap||{}
+              );
+              buildNewUsersTable(res.newUserEmails||[]);
+              buildPclubTable(
+                res.pclubSectionPairs||[],
+                res.existingPclubCourseConfigMap||{},
+                res.existingPclubDueDateMap||{},
+                res.existingPclubSectionMinutesMap||{}
+              );
+
+              if ((reportTypeStored||"").toUpperCase() !== "CBU") el("courseCategoriesBox").classList.add("hidden");
+              if ((reportTypeStored||"").toUpperCase() !== "PCLUB") el("pclubBox").classList.add("hidden");
+
+              showStep(2);
+              btn.disabled = false; btn.textContent = "Analyze Import";
+            })
+            .withFailureHandler(err => {
+              setError(err?.message || String(err));
+              btn.disabled = false; btn.textContent = "Analyze Import";
+            })
+            .analyzeImport(csvTextStored, reportTypeStored);
+        } catch(e) {
+          setError(e.message || String(e));
+          btn.disabled = false; btn.textContent = "Analyze Import";
+        }
+      }
+
+      function finishImport() {
+        setError("");
+        if (!csvTextStored || !reportTypeStored) { setError("Session data missing. Please go back and analyze again."); return; }
+        if (!validateCbuMeta()) return;
+        if (!validatePclub()) return;
+        const btn = el("finishBtn");
+        btn.disabled = true; btn.textContent = "Importing…";
+        google.script.run
+          .withSuccessHandler(() => google.script.host.close())
+          .withFailureHandler(err => {
+            setError(err?.message || String(err));
+            btn.disabled = false; btn.textContent = "Finish Import";
+          })
+          .finalizeImport(
+            csvTextStored,
+            reportTypeStored,
+            getOverrideMode(),
+            collectNewUsersForm(),
+            collectCbuCourseMetaMap(),
+            collectPclubCourseMetaMap(),
+            collectPclubSectionDueMap(),
+            collectPclubSectionMinutesMap()
+          );
+      }
+
+      showStep(1);
+    </script>
+  </body>
+</html>
